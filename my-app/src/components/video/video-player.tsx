@@ -9,32 +9,26 @@ interface VideoPlayerProps {
   src: string;
   poster?: string;
   autoplay?: boolean;
-  onReady?: (player: Player) => void;
-  onEnded?: () => void;
 }
 
-export function VideoPlayer({
-  src,
-  poster,
-  autoplay = true,
-  onReady,
-  onEnded,
-}: VideoPlayerProps) {
-  const videoRef = useRef<HTMLDivElement>(null);
+export function VideoPlayer({ src, poster, autoplay = true }: VideoPlayerProps) {
+  const containerRef = useRef<HTMLDivElement>(null);
   const playerRef = useRef<Player | null>(null);
 
   useEffect(() => {
-    if (!videoRef.current) return;
+    if (!containerRef.current) return;
 
-    const videoElement = document.createElement('video-js');
-    videoElement.classList.add('vjs-big-play-centered', 'vjs-fluid');
-    videoRef.current.appendChild(videoElement);
+    const videoEl = document.createElement('video-js');
+    videoEl.classList.add('vjs-big-play-centered');
+    containerRef.current.appendChild(videoEl);
 
-    const player = videojs(videoElement, {
+    const player = videojs(videoEl, {
       autoplay,
+      muted: autoplay, // browsers block unmuted autoplay; user can unmute via controls
       controls: true,
-      responsive: true,
-      fluid: true,
+      playsinline: true,
+      preload: 'auto',
+      fill: true, // fill the (aspect-ratio) container instead of imposing the video's own ratio
       playbackRates: [0.5, 1, 1.5, 2],
       sources: [
         {
@@ -43,30 +37,10 @@ export function VideoPlayer({
         },
       ],
       poster,
-      html5: {
-        vhs: {
-          overrideNative: true,
-        },
-        nativeAudioTracks: false,
-        nativeVideoTracks: false,
-      },
+      html5: { vhs: { overrideNative: true }, nativeAudioTracks: false, nativeVideoTracks: false },
     });
 
     playerRef.current = player;
-
-    player.ready(() => {
-      console.log('Video player ready, source:', src);
-      onReady?.(player);
-    });
-
-    player.on('ended', () => {
-      onEnded?.();
-    });
-
-    player.on('error', () => {
-      const error = player.error();
-      console.error('Video player error:', error);
-    });
 
     return () => {
       if (playerRef.current && !playerRef.current.isDisposed()) {
@@ -74,21 +48,7 @@ export function VideoPlayer({
         playerRef.current = null;
       }
     };
-  }, [src, poster, autoplay, onReady, onEnded]);
+  }, [src, poster, autoplay]);
 
-  useEffect(() => {
-    const player = playerRef.current;
-    if (player && !player.isDisposed()) {
-      player.src({
-        src,
-        type: src.endsWith('.m3u8') ? 'application/x-mpegURL' : 'video/mp4',
-      });
-    }
-  }, [src]);
-
-  return (
-    <div data-vjs-player className="video-player-wrapper">
-      <div ref={videoRef} className="video-container" />
-    </div>
-  );
+  return <div ref={containerRef} data-vjs-player className="h-full w-full" />;
 }

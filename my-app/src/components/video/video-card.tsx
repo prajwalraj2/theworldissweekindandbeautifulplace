@@ -15,13 +15,13 @@ export function VideoCard({ video, onClick, className }: VideoCardProps) {
   return (
     <article
       className={cn(
-        'group relative cursor-pointer overflow-hidden rounded-xl bg-white shadow-sm transition-all hover:shadow-lg',
+        'group relative cursor-pointer overflow-hidden rounded-xl border bg-card shadow-sm transition-all hover:shadow-lg',
         className
       )}
       onClick={onClick}
     >
       {/* Thumbnail */}
-      <div className="relative aspect-[9/16] overflow-hidden bg-gray-100">
+      <div className="relative aspect-[9/16] overflow-hidden bg-muted">
         {video.thumbnailUrl ? (
           <Image
             src={video.thumbnailUrl}
@@ -31,8 +31,8 @@ export function VideoCard({ video, onClick, className }: VideoCardProps) {
             sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
           />
         ) : (
-          <div className="flex h-full items-center justify-center bg-gradient-to-br from-gray-100 to-gray-200">
-            <Play className="h-12 w-12 text-gray-400" />
+          <div className="flex h-full items-center justify-center bg-muted">
+            <Play className="h-12 w-12 text-muted-foreground" />
           </div>
         )}
 
@@ -53,7 +53,7 @@ export function VideoCard({ video, onClick, className }: VideoCardProps) {
 
       {/* Info */}
       <div className="p-3">
-        <h3 className="line-clamp-2 text-sm font-medium text-gray-900">{video.title}</h3>
+        <h3 className="line-clamp-2 text-sm font-medium text-foreground">{video.title}</h3>
 
         {/* Categories */}
         {video.categories && video.categories.length > 0 && (
@@ -61,13 +61,13 @@ export function VideoCard({ video, onClick, className }: VideoCardProps) {
             {video.categories.slice(0, 2).map((category) => (
               <span
                 key={category.id}
-                className="inline-flex items-center rounded-full bg-gray-100 px-2 py-0.5 text-xs text-gray-600"
+                className="inline-flex items-center rounded-full bg-secondary px-2 py-0.5 text-xs text-secondary-foreground"
               >
                 {category.name}
               </span>
             ))}
             {video.categories.length > 2 && (
-              <span className="inline-flex items-center rounded-full bg-gray-100 px-2 py-0.5 text-xs text-gray-600">
+              <span className="inline-flex items-center rounded-full bg-secondary px-2 py-0.5 text-xs text-secondary-foreground">
                 +{video.categories.length - 2}
               </span>
             )}

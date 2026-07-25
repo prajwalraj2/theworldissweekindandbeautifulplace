@@ -7,6 +7,7 @@ import { requireAuth } from '../../middleware/auth';
 // collide with the videos routes, so requests fall through to here.
 export const interactionsRouter = Router();
 
+interactionsRouter.get('/:id/me', requireAuth, asyncHandler(controller.myState));
 interactionsRouter.post('/:id/like', requireAuth, asyncHandler(controller.like));
 interactionsRouter.post('/:id/save', requireAuth, asyncHandler(controller.save));
 interactionsRouter.post('/:id/view', asyncHandler(controller.view)); // public

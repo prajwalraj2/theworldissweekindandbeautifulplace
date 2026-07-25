@@ -14,6 +14,13 @@ const nextConfig: NextConfig = {
         hostname: 'pub-6742098f9e6943cca97afd5722576836.r2.dev',
         pathname: '/**',
       },
+      {
+        // Local MinIO (dev storage)
+        protocol: 'http',
+        hostname: 'localhost',
+        port: '9000',
+        pathname: '/**',
+      },
     ],
   },
 };

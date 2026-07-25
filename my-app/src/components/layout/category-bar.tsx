@@ -2,18 +2,24 @@
 
 import { useRef, useState, useEffect } from 'react';
 import Link from 'next/link';
-import { usePathname, useSearchParams } from 'next/navigation';
-import { ChevronLeft, ChevronRight, ArrowLeft } from 'lucide-react';
+import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import type { Category } from '@/types';
 
-interface CategoryBarProps {
-  categories: Category[];
-  currentCategorySlug?: string | null;
-  parentCategory?: Category | null;
+interface CategoryPill {
+  id: string;
+  name: string;
+  slug: string;
 }
 
-export function CategoryBar({ categories, currentCategorySlug, parentCategory }: CategoryBarProps) {
+interface CategoryBarProps {
+  categories: CategoryPill[];
+  /** slug of the currently-selected category (highlights its pill), or null */
+  activeSlug?: string | null;
+  /** show the "All" pill (root level only) */
+  showAll?: boolean;
+}
+
+export function CategoryBar({ categories, activeSlug = null, showAll = false }: CategoryBarProps) {
   const scrollRef = useRef<HTMLDivElement>(null);
   const [showLeftArrow, setShowLeftArrow] = useState(false);
   const [showRightArrow, setShowRightArrow] = useState(false);
@@ -28,97 +34,63 @@ export function CategoryBar({ categories, currentCategorySlug, parentCategory }:
   useEffect(() => {
     checkScroll();
     const ref = scrollRef.current;
-    if (ref) {
-      ref.addEventListener('scroll', checkScroll);
-      window.addEventListener('resize', checkScroll);
-    }
+    ref?.addEventListener('scroll', checkScroll);
+    window.addEventListener('resize', checkScroll);
     return () => {
-      if (ref) {
-        ref.removeEventListener('scroll', checkScroll);
-      }
+      ref?.removeEventListener('scroll', checkScroll);
       window.removeEventListener('resize', checkScroll);
     };
   }, [categories]);
 
   const scroll = (direction: 'left' | 'right') => {
-    if (!scrollRef.current) return;
-    const scrollAmount = 200;
-    scrollRef.current.scrollBy({
-      left: direction === 'left' ? -scrollAmount : scrollAmount,
-      behavior: 'smooth',
-    });
+    scrollRef.current?.scrollBy({ left: direction === 'left' ? -200 : 200, behavior: 'smooth' });
   };
 
-  return (
-    <div className="sticky top-16 z-40 border-b bg-white">
-      <div className="relative mx-auto max-w-7xl px-4">
-        {/* Back button when in subcategory */}
-        {parentCategory && (
-          <Link
-            href={parentCategory.parentId ? `/category/${parentCategory.slug}` : '/'}
-            className="absolute left-4 top-1/2 z-10 flex -translate-y-1/2 items-center gap-1 text-sm font-medium text-gray-600 hover:text-gray-900"
-          >
-            <ArrowLeft className="h-4 w-4" />
-            <span className="hidden sm:inline">Back</span>
-          </Link>
-        )}
+  const pillClass = (active: boolean) =>
+    cn(
+      'shrink-0 rounded-md border px-4 py-1.5 text-sm font-medium transition-colors',
+      active
+        ? 'border-primary bg-primary text-primary-foreground'
+        : 'border-border bg-background text-muted-foreground hover:bg-accent hover:text-foreground',
+    );
 
-        {/* Left scroll arrow */}
+  return (
+    <div className="sticky top-16 z-20 border-b bg-background">
+      <div className="relative mx-auto max-w-7xl px-4">
         {showLeftArrow && (
           <button
             onClick={() => scroll('left')}
-            className="absolute left-0 top-1/2 z-10 -translate-y-1/2 bg-gradient-to-r from-white via-white to-transparent py-3 pl-2 pr-6"
+            className="absolute left-0 top-1/2 z-10 -translate-y-1/2 bg-gradient-to-r from-background via-background to-transparent py-3 pl-2 pr-6"
             aria-label="Scroll left"
           >
-            <ChevronLeft className="h-5 w-5 text-gray-600" />
+            <ChevronLeft className="h-5 w-5 text-muted-foreground" />
           </button>
         )}
 
-        {/* Categories */}
-        <div
-          ref={scrollRef}
-          className={cn('scrollbar-hide flex gap-2 overflow-x-auto py-3', parentCategory && 'pl-16 sm:pl-20')}
-        >
-          {/* "All" option - only show at root level */}
-          {!parentCategory && (
-            <Link
-              href="/"
-              className={cn(
-                'shrink-0 rounded-full px-4 py-2 text-sm font-medium transition-colors',
-                !currentCategorySlug
-                  ? 'bg-gray-900 text-white'
-                  : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
-              )}
-            >
+        <div ref={scrollRef} className="scrollbar-hide flex gap-2 overflow-x-auto py-3">
+          {showAll && (
+            <Link href="/" className={pillClass(!activeSlug)}>
               All
             </Link>
           )}
-
-          {/* Categories */}
           {categories.map((category) => (
             <Link
               key={category.id}
-              href={`/category/${category.slug}`}
-              className={cn(
-                'shrink-0 rounded-full px-4 py-2 text-sm font-medium transition-colors',
-                currentCategorySlug === category.slug
-                  ? 'bg-gray-900 text-white'
-                  : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
-              )}
+              href={`/?category=${category.slug}`}
+              className={pillClass(activeSlug === category.slug)}
             >
               {category.name}
             </Link>
           ))}
         </div>
 
-        {/* Right scroll arrow */}
         {showRightArrow && (
           <button
             onClick={() => scroll('right')}
-            className="absolute right-0 top-1/2 z-10 -translate-y-1/2 bg-gradient-to-l from-white via-white to-transparent py-3 pl-6 pr-2"
+            className="absolute right-0 top-1/2 z-10 -translate-y-1/2 bg-gradient-to-l from-background via-background to-transparent py-3 pl-6 pr-2"
             aria-label="Scroll right"
           >
-            <ChevronRight className="h-5 w-5 text-gray-600" />
+            <ChevronRight className="h-5 w-5 text-muted-foreground" />
           </button>
         )}
       </div>

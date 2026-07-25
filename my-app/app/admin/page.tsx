@@ -1,129 +1,63 @@
+'use client';
+
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { prisma } from '@/lib/db';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { FolderTree, Video, Upload, Settings } from 'lucide-react';
-import { AdminHeader } from '@/components/admin/admin-header';
+import { Film, CheckCircle, Clock, ShieldAlert, XCircle, Users, FolderTree } from 'lucide-react';
+import { useAuth } from '@/components/providers/auth-provider';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 
-async function getStats() {
-  const [categoryCount, videoCount, publishedVideoCount] = await Promise.all([
-    prisma.category.count({ where: { isActive: true } }),
-    prisma.video.count(),
-    prisma.video.count({ where: { status: 'READY', publishedAt: { not: null } } }),
-  ]);
-
-  return { categoryCount, videoCount, publishedVideoCount };
+interface Stats {
+  videos: number;
+  published: number;
+  processing: number;
+  pendingModeration: number;
+  failed: number;
+  users: number;
+  categories: number;
 }
 
-export default async function AdminDashboard() {
-  const stats = await getStats();
+export default function AdminDashboard() {
+  const { authFetch, status } = useAuth();
+  const [stats, setStats] = useState<Stats | null>(null);
+
+  useEffect(() => {
+    if (status === 'authenticated') authFetch<Stats>('/admin/stats').then(setStats).catch(() => {});
+  }, [status, authFetch]);
+
+  const cards = [
+    { label: 'Total videos', value: stats?.videos, icon: Film },
+    { label: 'Published', value: stats?.published, icon: CheckCircle },
+    { label: 'Processing', value: stats?.processing, icon: Clock },
+    { label: 'Pending review', value: stats?.pendingModeration, icon: ShieldAlert, href: '/admin/moderation' },
+    { label: 'Failed', value: stats?.failed, icon: XCircle },
+    { label: 'Users', value: stats?.users, icon: Users, href: '/admin/users' },
+    { label: 'Categories', value: stats?.categories, icon: FolderTree, href: '/admin/categories' },
+  ];
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      <AdminHeader title="Admin Dashboard" />
-
-      {/* Main content */}
-      <main className="mx-auto max-w-7xl px-4 py-8">
-        <h1 className="mb-8 text-2xl font-bold text-gray-900">Dashboard</h1>
-
-        {/* Stats */}
-        <div className="mb-8 grid gap-4 sm:grid-cols-3">
-          <Card>
-            <CardHeader className="pb-2">
-              <CardDescription>Total Categories</CardDescription>
-              <CardTitle className="text-3xl">{stats.categoryCount}</CardTitle>
-            </CardHeader>
-          </Card>
-          <Card>
-            <CardHeader className="pb-2">
-              <CardDescription>Total Videos</CardDescription>
-              <CardTitle className="text-3xl">{stats.videoCount}</CardTitle>
-            </CardHeader>
-          </Card>
-          <Card>
-            <CardHeader className="pb-2">
-              <CardDescription>Published Videos</CardDescription>
-              <CardTitle className="text-3xl">{stats.publishedVideoCount}</CardTitle>
-            </CardHeader>
-          </Card>
-        </div>
-
-        {/* Quick actions */}
-        <h2 className="mb-4 text-lg font-semibold text-gray-900">Quick Actions</h2>
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-
-          {/* Categories */}
-          <Link href="/admin/categories">
-            <Card className="cursor-pointer transition-shadow hover:shadow-md">
-              <CardContent className="flex items-center gap-4 p-6">
-                <div className="flex h-12 w-12 items-center justify-center rounded-lg bg-blue-100">
-                  <FolderTree className="h-6 w-6 text-blue-600" />
-                </div>
-                <div>
-                  <h3 className="font-medium text-gray-900">Categories</h3>
-                  <p className="text-sm text-gray-500">Manage categories</p>
-                </div>
-              </CardContent>
+    <div className="mx-auto max-w-6xl px-4 py-6">
+      <h1 className="mb-6 text-2xl font-semibold">Dashboard</h1>
+      <div className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4">
+        {cards.map((c) => {
+          const Icon = c.icon;
+          const inner = (
+            <Card className={c.href ? 'transition-colors hover:bg-accent/50' : ''}>
+              <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                <CardTitle className="text-sm font-medium text-muted-foreground">{c.label}</CardTitle>
+                <Icon className="h-4 w-4 text-muted-foreground" />
+              </CardHeader>
+              <CardContent className="text-3xl font-bold">{c.value ?? '—'}</CardContent>
             </Card>
-          </Link>
-
-
-          {/* Videos */}
-          <Link href="/admin/videos">
-            <Card className="cursor-pointer transition-shadow hover:shadow-md">
-              <CardContent className="flex items-center gap-4 p-6">
-                <div className="flex h-12 w-12 items-center justify-center rounded-lg bg-purple-100">
-                  <Video className="h-6 w-6 text-purple-600" />
-                </div>
-                <div>
-                  <h3 className="font-medium text-gray-900">Videos</h3>
-                  <p className="text-sm text-gray-500">Manage videos</p>
-                </div>
-              </CardContent>
-            </Card>
-          </Link>
-
-
-          {/* Upload Video */}
-          <Link href="/admin/videos/upload">
-            <Card className="cursor-pointer transition-shadow hover:shadow-md">
-              <CardContent className="flex items-center gap-4 p-6">
-                <div className="flex h-12 w-12 items-center justify-center rounded-lg bg-green-100">
-                  <Upload className="h-6 w-6 text-green-600" />
-                </div>
-                <div>
-                  <h3 className="font-medium text-gray-900">Upload Video</h3>
-                  <p className="text-sm text-gray-500">Add new content</p>
-                </div>
-              </CardContent>
-            </Card>
-          </Link>
-
-
-          {/* Settings */}
-          <Link href="/admin/settings">
-            <Card className="cursor-pointer transition-shadow hover:shadow-md">
-              <CardContent className="flex items-center gap-4 p-6">
-                <div className="flex h-12 w-12 items-center justify-center rounded-lg bg-gray-100">
-                  <Settings className="h-6 w-6 text-gray-600" />
-                </div>
-                <div>
-                  <h3 className="font-medium text-gray-900">Settings</h3>
-                  <p className="text-sm text-gray-500">Configure app</p>
-                </div>
-              </CardContent>
-            </Card>
-          </Link>
-        </div>
-
-        {/* Info */}
-        <div className="mt-8 rounded-lg border border-blue-200 bg-blue-50 p-4">
-          <h3 className="font-medium text-blue-900">Getting Started</h3>
-          <p className="mt-1 text-sm text-blue-700">
-            Welcome to the admin panel! Start by creating categories, then upload videos and assign them to categories.
-            Videos will appear on the public site once they are processed and published.
-          </p>
-        </div>
-      </main>
+          );
+          return c.href ? (
+            <Link key={c.label} href={c.href}>
+              {inner}
+            </Link>
+          ) : (
+            <div key={c.label}>{inner}</div>
+          );
+        })}
+      </div>
     </div>
   );
 }

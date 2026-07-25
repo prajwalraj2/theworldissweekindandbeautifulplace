@@ -1,61 +1,70 @@
 'use client';
 
-import { useEffect, useCallback } from 'react';
-import { X } from 'lucide-react';
+import { useEffect, useCallback, useState } from 'react';
+import Link from 'next/link';
+import { X, Loader2, ExternalLink } from 'lucide-react';
 import { VideoPlayer } from './video-player';
+import { VideoActions } from './video-actions';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { api, type VideoDetail } from '@/lib/api';
 
 interface VideoModalProps {
   video: {
     id: string;
     title: string;
-    description?: string | null;
-    videoUrl?: string | null;
+    slug: string;
     thumbnailUrl?: string | null;
-    duration?: number | null;
     categories?: Array<{ id: string; name: string; slug: string }>;
   };
   onClose: () => void;
 }
 
 export function VideoModal({ video, onClose }: VideoModalProps) {
+  const [detail, setDetail] = useState<VideoDetail | null>(null);
+  const [error, setError] = useState(false);
+
   const handleKeyDown = useCallback(
     (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        onClose();
-      }
+      if (e.key === 'Escape') onClose();
     },
-    [onClose]
+    [onClose],
   );
 
   useEffect(() => {
     document.addEventListener('keydown', handleKeyDown);
     document.body.style.overflow = 'hidden';
-
     return () => {
       document.removeEventListener('keydown', handleKeyDown);
       document.body.style.overflow = 'unset';
     };
   }, [handleKeyDown]);
 
+  useEffect(() => {
+    let active = true;
+    setDetail(null);
+    setError(false);
+    api
+      .getVideoBySlug(video.slug)
+      .then((d) => active && setDetail(d))
+      .catch(() => active && setError(true));
+    return () => {
+      active = false;
+    };
+  }, [video.slug]);
+
   const handleBackdropClick = (e: React.MouseEvent) => {
-    if (e.target === e.currentTarget) {
-      onClose();
-    }
+    if (e.target === e.currentTarget) onClose();
   };
 
-  if (!video.videoUrl) {
-    return null;
-  }
+  const categories = detail?.categories ?? video.categories ?? [];
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-2 sm:p-4"
       onClick={handleBackdropClick}
     >
-      <div className="relative flex max-h-[95vh] w-full max-w-lg flex-col overflow-hidden rounded-2xl bg-white shadow-2xl">
-        {/* Close button */}
+      <div className="relative flex max-h-[92vh] w-auto max-w-[95vw] flex-col overflow-hidden rounded-2xl bg-card shadow-2xl md:flex-row">
         <Button
           variant="ghost"
           size="icon"
@@ -65,22 +74,28 @@ export function VideoModal({ video, onClose }: VideoModalProps) {
           <X className="h-5 w-5" />
         </Button>
 
-        {/* Video player */}
-        <div className="relative aspect-[9/16] w-full bg-black">
-          <VideoPlayer
-            src={video.videoUrl}
-            poster={video.thumbnailUrl || undefined}
-            autoplay
-          />
+        {/* Portrait player — height-driven so it never overflows the viewport */}
+        <div className="relative aspect-[9/16] h-[60vh] max-h-[92vh] shrink-0 bg-black md:h-[82vh]">
+          {detail?.hlsMasterUrl ? (
+            <VideoPlayer src={detail.hlsMasterUrl} poster={video.thumbnailUrl || undefined} autoplay />
+          ) : (
+            <div className="flex h-full items-center justify-center text-white">
+              {error ? (
+                <span className="text-sm text-red-300">Failed to load video</span>
+              ) : (
+                <Loader2 className="h-8 w-8 animate-spin" />
+              )}
+            </div>
+          )}
         </div>
 
-        {/* Video info */}
-        <div className="flex-1 overflow-y-auto p-4">
-          <h2 className="text-lg font-semibold text-gray-900">{video.title}</h2>
+        {/* Info panel — below on mobile, beside on desktop */}
+        <div className="flex w-full flex-col overflow-y-auto p-4 md:w-80">
+          <h2 className="pr-8 text-lg font-semibold">{video.title}</h2>
 
-          {video.categories && video.categories.length > 0 && (
+          {categories.length > 0 && (
             <div className="mt-2 flex flex-wrap gap-1.5">
-              {video.categories.map((category) => (
+              {categories.map((category) => (
                 <Badge key={category.id} variant="secondary" className="text-xs">
                   {category.name}
                 </Badge>
@@ -88,9 +103,21 @@ export function VideoModal({ video, onClose }: VideoModalProps) {
             </div>
           )}
 
-          {video.description && (
-            <p className="mt-3 text-sm text-gray-600">{video.description}</p>
+          <div className="mt-3">
+            <VideoActions videoId={video.id} />
+          </div>
+
+          {detail?.description && (
+            <p className="mt-3 text-sm text-muted-foreground">{detail.description}</p>
           )}
+
+          <Link
+            href={`/video/${video.slug}`}
+            className="mt-4 inline-flex items-center gap-1.5 text-sm font-medium text-primary hover:underline"
+          >
+            Open full page
+            <ExternalLink className="h-3.5 w-3.5" />
+          </Link>
         </div>
       </div>
     </div>

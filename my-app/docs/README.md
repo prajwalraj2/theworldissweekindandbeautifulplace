@@ -12,6 +12,8 @@ we're heading*.
 | [ARCHITECTURE.md](./ARCHITECTURE.md) | The system **as built today** — Next.js 16 monolith, Supabase, R2, inline FFmpeg. |
 | [FIXES.md](./FIXES.md) | Prioritized list of known issues to fix (security, serverless processing, dead links, …). |
 | [TESTING.md](./TESTING.md) | End-to-end testing runbook for the backend + worker (start services, Postman flows, inspect data). |
+| [UI_PAGES.md](./UI_PAGES.md) | Frontend information architecture — every page (public / user / creator / admin), MVP tags, video-player & breadcrumb guidance. |
+| [FRONTEND_PLAN.md](./FRONTEND_PLAN.md) | **Phased build plan + live progress tracker** for the frontend (checkboxes per phase). |
 
 ## Target (direction under consideration)
 | Doc | What it covers |

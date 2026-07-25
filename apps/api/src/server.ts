@@ -13,6 +13,7 @@ import { videosRouter } from './modules/videos/video.routes';
 import { interactionsRouter } from './modules/interactions/interaction.routes';
 import { moderationRouter } from './modules/moderation/moderation.routes';
 import { usersRouter } from './modules/users/user.routes';
+import { adminRouter } from './modules/admin/admin.routes';
 
 /**
  * Builds the Express app. Feature routers get mounted under /api/v1 as they are built
@@ -59,6 +60,7 @@ export function createServer(): Express {
   app.use('/api/v1/videos', interactionsRouter); // like/save/view — falls through from videosRouter
   app.use('/api/v1/moderation', moderationRouter);
   app.use('/api/v1/users', usersRouter);
+  app.use('/api/v1/admin', adminRouter);
 
   // --- 404 ---
   app.use((_req: Request, res: Response) => {
