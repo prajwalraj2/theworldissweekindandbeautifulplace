@@ -3,6 +3,7 @@ import {
   PutObjectCommand,
   DeleteObjectCommand,
   ListObjectsV2Command,
+  HeadObjectCommand,
 } from '@aws-sdk/client-s3';
 import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
 import { env } from '../config/env';
@@ -47,6 +48,22 @@ export function presignUpload(key: string, contentType: string, expiresIn = 3600
     new PutObjectCommand({ Bucket: bucket, Key: key, ContentType: contentType }),
     { expiresIn },
   );
+}
+
+/**
+ * Does this key exist in the bucket? Used to confirm a presigned upload actually
+ * landed before a processing job is enqueued — otherwise a failed client-side PUT
+ * only surfaces later, as a worker retry.
+ */
+export async function objectExists(key: string): Promise<boolean> {
+  try {
+    await r2.send(new HeadObjectCommand({ Bucket: bucket, Key: key }));
+    return true;
+  } catch (err) {
+    const e = err as { name?: string; $metadata?: { httpStatusCode?: number } };
+    if (e.name === 'NotFound' || e.$metadata?.httpStatusCode === 404) return false;
+    throw err; // credential/network problems must not look like "missing file"
+  }
 }
 
 /** Delete every object under a prefix (used when a video is removed). */

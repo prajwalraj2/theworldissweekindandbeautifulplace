@@ -6,6 +6,7 @@ import {
   videoPrefix,
   presignUpload,
   deletePrefix,
+  objectExists,
 } from '../../lib/storage';
 import { enqueueVideoProcessing } from '../../lib/queue';
 import type { PresignInput, UpdateVideoInput } from './video.schemas';
@@ -138,6 +139,14 @@ export async function completeUpload(userId: string, role: string, videoId: stri
   assertCanModify(video, userId, role);
   if (!video.originalKey) throw ApiError.badRequest('No upload was initiated for this video');
 
+  // Confirm the client's PUT actually reached storage. Without this a failed upload
+  // still enqueues a job, and the error only appears minutes later as a worker retry.
+  if (!(await objectExists(video.originalKey))) {
+    throw ApiError.badRequest(
+      'The uploaded file was not found in storage. Upload the file to the presigned URL before completing.',
+    );
+  }
+
   await prisma.video.update({ where: { id: videoId }, data: { status: 'UPLOADED' } });
   await enqueueVideoProcessing({ videoId, originalKey: video.originalKey, requestedBy: userId });
 
@@ -241,18 +250,12 @@ export async function getByIdForOwner(userId: string, role: string, id: string) 
   const full = await prisma.video.findUnique({
     where: { id },
     select: {
-      id: true,
-      title: true,
-      slug: true,
-      description: true,
-      status: true,
+      // reuse the public detail shape (includes hlsMasterUrl + renditions) and add
+      // the owner/admin-only fields on top, so this can't drift from detailSelect again.
+      ...detailSelect,
       moderation: true,
-      thumbnailUrl: true,
-      duration: true,
-      viewCount: true,
-      publishedAt: true,
       createdAt: true,
-      categories: { select: { category: { select: { id: true, name: true, slug: true } } } },
+      processingError: true,
     },
   });
   if (!full) throw ApiError.notFound('Video not found');
