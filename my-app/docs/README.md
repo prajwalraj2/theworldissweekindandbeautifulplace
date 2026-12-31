@@ -1,5 +1,10 @@
 # Documentation Index
 
+> ⚠️ **Historical — this index predates the `apps/api` + `apps/worker` build.** Its split
+> between docs that "describe today" and docs that "describe where we're going" no longer
+> holds: the direction it calls future has largely been built. Every file in this folder is
+> kept as a record of design intent, not as a current reference.
+
 Working docs for **TheWorldIsSweetKindAndBeautifulPlace**. Two describe *today*; three describe *where
 we're heading*.
 

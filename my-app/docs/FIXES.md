@@ -1,5 +1,10 @@
 # Fixes & Known Issues
 
+> ⚠️ **Historical — a snapshot checklist from 2026-07-20.** Several entries have since been
+> fixed, and several point at files deleted on 2026-12-31 (`src/lib/r2.ts`,
+> `src/lib/validations/video.ts`). Verify anything here against the current code before acting
+> on it. Live follow-ups are tracked in `IMPROVEMENTS.md` and `MIGRATION_PLAN.md` at the repo root.
+
 > A living checklist of things to fix, found while going through the codebase on 2026-07-20.
 > Ordered by impact. File references are clickable from the repo root.
 >

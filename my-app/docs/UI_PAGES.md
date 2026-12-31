@@ -1,5 +1,8 @@
 # UI Pages & Information Architecture
 
+> ℹ️ **Written before the frontend was built, and still broadly accurate.** The page map below
+> mostly matches the routes that ship. Check `app/` for the authoritative list of what exists.
+
 The complete page map for the web frontend, grouped by audience. Design philosophy: start from what
 users are trying to do — **discover → watch → save/share → (later) contribute** — and let pages follow
 from that.

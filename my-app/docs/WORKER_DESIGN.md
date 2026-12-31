@@ -1,5 +1,10 @@
 # Worker Design — `apps/worker`
 
+> ⚠️ **Historical — this is the design that preceded `apps/worker`, not a spec to implement.**
+> That service now exists and produces the HLS rendition ladder described here. The
+> `src/lib/video-processor.ts` it links to was deleted on 2026-12-31; that logic now lives in
+> `apps/worker`.
+
 > The dedicated background-processing service: it turns uploaded originals into streamable HLS with
 > thumbnails and metadata, off the request path, and writes the results to the database directly via
 > the shared Prisma client. Companion to [`TARGET_ARCHITECTURE.md`](./TARGET_ARCHITECTURE.md) and

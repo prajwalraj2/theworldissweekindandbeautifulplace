@@ -1,5 +1,10 @@
 # Backend Design — `apps/api`
 
+> ⚠️ **Historical — this is the design that preceded `apps/api`, not a spec to implement.**
+> That service now exists and runs. Treat this as the reasoning behind it. Note that sections
+> referring to a `packages/database` workspace and pnpm describe a layout that was never
+> adopted — the repo uses npm workspaces with Prisma living inside `apps/api`.
+
 > The dedicated backend API service: single source of truth for business logic, consumed by the web
 > (Next.js) and mobile (Flutter) clients. Companion to [`TARGET_ARCHITECTURE.md`](./TARGET_ARCHITECTURE.md)
 > and [`WORKER_DESIGN.md`](./WORKER_DESIGN.md).

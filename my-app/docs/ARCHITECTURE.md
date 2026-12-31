@@ -1,5 +1,12 @@
 # Architecture (As-Built)
 
+> ⚠️ **Historical — do not use this to understand the current code.** Despite the
+> "As-Built" title, this describes **v1**, when Next.js talked to Postgres and R2 directly.
+> Files it documents (`prisma/schema.prisma`, `src/lib/{db,r2,video-processor}.ts`,
+> `src/lib/validations/`, `docker-compose.yml`) were deleted on 2026-12-31. The system as
+> built today is three services: `my-app` → `apps/api` → `apps/worker`.
+> See `CLEANUP_PLAN.md` at the repo root for what was removed and why.
+
 > **What this is:** a description of the system **as it actually exists in code today**, not the
 > aspirational plan. The root-level `docs/` folder (TECHNICAL_ARCHITECTURE.md, etc.) was written
 > during planning on 2026-03-26, *before* the code, and describes a more ambitious distributed

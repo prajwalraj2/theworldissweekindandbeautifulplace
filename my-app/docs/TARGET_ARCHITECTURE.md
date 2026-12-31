@@ -1,5 +1,10 @@
 # Target Architecture (Direction Under Consideration)
 
+> ⚠️ **Historical — exploratory at the time, now largely realised.** The API/worker split
+> and the Redis queue were built as described. The `packages/` extraction and the Docker
+> setup under `/docker` were not — `packages/*` is declared in the root workspaces list but
+> does not exist.
+
 > **Status:** exploratory / not finally decided. This captures the *intended* scale architecture and
 > the reasoning behind it, so future teammates inherit the "why" instead of re-litigating it.
 > It complements [`ARCHITECTURE.md`](./ARCHITECTURE.md) (what exists **today**) — this file is where
