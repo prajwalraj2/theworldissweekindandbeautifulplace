@@ -8,7 +8,6 @@ import { ShareButton } from '@/components/video/share-button';
 import { VideoActions } from '@/components/video/video-actions';
 import { ViewTracker } from '@/components/video/view-tracker';
 import { api } from '@/lib/api';
-import type { Video } from '@/types';
 
 export const dynamic = 'force-dynamic';
 
@@ -39,10 +38,7 @@ export default async function VideoPage({ params }: { params: Promise<{ slug: st
   // "More like this": same first category, excluding this video.
   const firstCat = video.categories[0]?.slug;
   const relatedRaw = firstCat ? await api.getVideosByCategory(firstCat, 12).catch(() => []) : [];
-  const related: Video[] = relatedRaw
-    .filter((v) => v.id !== video.id)
-    .slice(0, 10)
-    .map((v) => ({ ...v, status: 'READY' as const }));
+  const related = relatedRaw.filter((v) => v.id !== video.id).slice(0, 10);
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-6">

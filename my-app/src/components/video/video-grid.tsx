@@ -4,10 +4,10 @@ import { useState } from 'react';
 import { VideoCard } from './video-card';
 import { VideoSkeleton } from './video-skeleton';
 import { VideoModal } from './video-modal';
-import type { Video } from '@/types';
+import type { FeedVideo } from '@/lib/api';
 
 interface VideoGridProps {
-  videos: Video[];
+  videos: FeedVideo[];
   isLoading?: boolean;
 }
 
@@ -15,7 +15,7 @@ interface VideoGridProps {
 const columnsClass = 'columns-2 gap-4 sm:columns-3 lg:columns-4 xl:columns-5';
 
 export function VideoGrid({ videos, isLoading = false }: VideoGridProps) {
-  const [selectedVideo, setSelectedVideo] = useState<Video | null>(null);
+  const [selectedVideo, setSelectedVideo] = useState<FeedVideo | null>(null);
 
   if (isLoading) {
     return (

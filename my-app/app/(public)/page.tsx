@@ -10,7 +10,6 @@ import {
   BreadcrumbSeparator,
 } from '@/components/ui/breadcrumb';
 import { api } from '@/lib/api';
-import type { Video } from '@/types';
 
 export const dynamic = 'force-dynamic';
 
@@ -56,7 +55,7 @@ export default async function HomePage({
     }
   }
 
-  const videos: Video[] = feed.map((v) => ({ ...v, status: 'READY' as const }));
+  const videos = feed;
 
   return (
     <>

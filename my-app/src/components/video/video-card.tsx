@@ -3,10 +3,10 @@
 import Image from 'next/image';
 import { Play } from 'lucide-react';
 import { cn, formatDuration } from '@/lib/utils';
-import type { Video } from '@/types';
+import type { FeedVideo } from '@/lib/api';
 
 interface VideoCardProps {
-  video: Video;
+  video: FeedVideo;
   onClick?: () => void;
   className?: string;
 }

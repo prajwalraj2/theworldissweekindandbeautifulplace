@@ -1,6 +1,6 @@
 import { VideoGrid } from '@/components/video';
 import { api } from '@/lib/api';
-import type { Video } from '@/types';
+import type { FeedVideo } from '@/lib/api';
 
 export const dynamic = 'force-dynamic';
 
@@ -22,7 +22,7 @@ export default async function SearchPage({
   const sp = await searchParams;
   const q = (Array.isArray(sp.q) ? sp.q[0] : (sp.q ?? '')).trim();
 
-  let results: Video[] = [];
+  let results: FeedVideo[] = [];
   let failed = false;
 
   if (q.length >= 2) {
@@ -30,7 +30,7 @@ export default async function SearchPage({
       failed = true;
       return [];
     });
-    results = found.map((v) => ({ ...v, status: 'READY' as const }));
+    results = found;
   }
 
   return (

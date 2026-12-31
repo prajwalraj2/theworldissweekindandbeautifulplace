@@ -6,7 +6,7 @@ import { Loader2 } from 'lucide-react';
 import { useAuth } from '@/components/providers/auth-provider';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { VideoGrid } from '@/components/video';
-import type { Video } from '@/types';
+import type { FeedVideo } from '@/lib/api';
 
 function Spinner() {
   return (
@@ -16,7 +16,7 @@ function Spinner() {
   );
 }
 
-function Section({ videos, empty }: { videos: Video[] | null; empty: string }) {
+function Section({ videos, empty }: { videos: FeedVideo[] | null; empty: string }) {
   if (videos === null) return <Spinner />;
   if (videos.length === 0) {
     return <p className="py-16 text-center text-muted-foreground">{empty}</p>;
@@ -27,8 +27,8 @@ function Section({ videos, empty }: { videos: Video[] | null; empty: string }) {
 export default function LibraryPage() {
   const { status, authFetch } = useAuth();
   const router = useRouter();
-  const [saved, setSaved] = useState<Video[] | null>(null);
-  const [liked, setLiked] = useState<Video[] | null>(null);
+  const [saved, setSaved] = useState<FeedVideo[] | null>(null);
+  const [liked, setLiked] = useState<FeedVideo[] | null>(null);
 
   useEffect(() => {
     if (status === 'unauthenticated') {
@@ -36,9 +36,8 @@ export default function LibraryPage() {
       return;
     }
     if (status !== 'authenticated') return;
-    const withStatus = (d: Video[]) => d.map((v) => ({ ...v, status: 'READY' as const }));
-    authFetch<Video[]>('/users/me/saves').then((d) => setSaved(withStatus(d))).catch(() => setSaved([]));
-    authFetch<Video[]>('/users/me/likes').then((d) => setLiked(withStatus(d))).catch(() => setLiked([]));
+    authFetch<FeedVideo[]>('/users/me/saves').then((d) => setSaved(d)).catch(() => setSaved([]));
+    authFetch<FeedVideo[]>('/users/me/likes').then((d) => setLiked(d)).catch(() => setLiked([]));
   }, [status, authFetch, router]);
 
   if (status !== 'authenticated') return <Spinner />;
