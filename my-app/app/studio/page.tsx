@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { api, type CreatorVideo } from '@/lib/api';
+import type { CreatorVideo } from '@/lib/api';
 import { useAuth } from '@/components/providers/auth-provider';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -24,32 +24,37 @@ function moderationVariant(m: string): 'default' | 'secondary' | 'destructive' |
 }
 
 export default function StudioDashboard() {
-  const { status } = useAuth();
+  const { status, authFetch } = useAuth();
   const [videos, setVideos] = useState<CreatorVideo[] | null>(null);
   const [stats, setStats] = useState({ total: 0, published: 0, pending: 0, processing: 0 });
 
   useEffect(() => {
     if (status === 'authenticated') {
-      api
-        .getVideosMine(undefined, 100)
-        .then((result) => {
-          setVideos(result.data);
-          const published = result.data.filter((v) => v.publishedAt).length;
-          const pending = result.data.filter((v) => v.moderation === 'PENDING').length;
-          const processing = result.data.filter((v) => v.status !== 'READY').length;
+      authFetch<{ data?: CreatorVideo[] } | CreatorVideo[]>('/videos/mine?limit=100')
+        .then((result: any) => {
+          console.log('Studio videos loaded:', result);
+          const videos = (result.data || result) as CreatorVideo[];
+          setVideos(Array.isArray(videos) ? videos : []);
+          const videoList = Array.isArray(videos) ? videos : [];
+          const published = videoList.filter((v) => v.publishedAt).length;
+          const pending = videoList.filter((v) => v.moderation === 'PENDING').length;
+          const processing = videoList.filter((v) => v.status !== 'READY').length;
           setStats({
-            total: result.data.length,
+            total: videoList.length,
             published,
             pending,
             processing,
           });
         })
-        .catch(() => setVideos([]));
+        .catch((err: Error) => {
+          console.error('Failed to load studio videos:', err);
+          setVideos([]);
+        });
     }
-  }, [status]);
+  }, [status, authFetch]);
 
   return (
-    <div className="mx-auto max-w-6xl space-y-6 px-4 py-6">
+    <div className="space-y-6 px-4 py-6 sm:px-6">
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-3xl font-bold">Creator Studio</h1>
