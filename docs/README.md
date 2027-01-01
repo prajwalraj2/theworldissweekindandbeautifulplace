@@ -47,6 +47,8 @@ bearer tokens rather than cookies — see
 | Know what is left to build | [`planning/MIGRATION_PLAN.md`](./planning/MIGRATION_PLAN.md) |
 | Know the known weaknesses | [`planning/IMPROVEMENTS.md`](./planning/IMPROVEMENTS.md) |
 | Deploy it | [`planning/DEPLOYMENT.md`](./planning/DEPLOYMENT.md) |
+| Know where things get hosted, and why | [`planning/HOSTING.md`](./planning/HOSTING.md) |
+| Know exactly what is left before deploying | [`planning/LAST_STAGE_HOSTING_WORK.md`](./planning/LAST_STAGE_HOSTING_WORK.md) |
 | Find the real API surface | `apps/api/src/modules/*/*.routes.ts` — **not** any document here |
 | Find the real DB schema | `apps/api/prisma/schema.prisma` — **not** any document here |
 
@@ -85,6 +87,8 @@ behind the system, not a spec to implement. Each carries its own banner.
 | `MIGRATION_PLAN.md` | **Current.** Remaining work + hard-won gotchas. |
 | `IMPROVEMENTS.md` | **Current.** Deferred decisions with reasoning — auth, rate limiting, caching, tests. |
 | `DEPLOYMENT.md` | **Current.** How to ship it: topology, Dockerfiles, env vars, R2 CORS, deploy order. Nothing is deployed yet. |
+| `HOSTING.md` | **Current.** Decision record: where all three services get hosted, what it costs, and why. Development-phase decisions. |
+| `LAST_STAGE_HOSTING_WORK.md` | **Current, actively worked.** The numbered step list from here to a live deploy — code fixes (Part A), then accounts and first deploy (Part B). Verified against the code 2027-01-01. |
 
 ### `BEST_PRACTICES.md`
 

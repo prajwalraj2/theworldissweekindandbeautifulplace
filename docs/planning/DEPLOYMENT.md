@@ -49,7 +49,7 @@ for no benefit at this team size.
 
 | Service | Host | Why |
 |---|---|---|
-| `my-app` | **Vercel** | Built by the same people as Next.js. Zero config, preview deploys per PR. |
+| `my-app` | **Vercel** | Built by the same people as Next.js. Zero config, preview deploys per PR. **Which Vercel account** is a separate decision — see [`HOSTING.md`](./HOSTING.md). |
 | `apps/api` | **Railway** (Docker) | Stateless Express. Container is simpler than serverless because of the Prisma connection pool. |
 | `apps/worker` | **Railway** (Docker) | **Must** be a long-running container — ffmpeg needs minutes of CPU and temp disk. Serverless cannot do this. |
 | Postgres | Supabase | ✅ already running |
@@ -151,6 +151,27 @@ Rotating these invalidates every existing session. Do it before you have users, 
 
 Both are built with the **repo root as build context**, because the lockfile and the Prisma schema
 live outside each app's folder.
+
+> ✅ **These files now exist and both images build.** The real files are authoritative:
+> [`apps/api/Dockerfile`](../../apps/api/Dockerfile) and
+> [`apps/worker/Dockerfile`](../../apps/worker/Dockerfile), plus
+> [`.dockerignore`](../../.dockerignore) at the repo root. Built and verified 2027-01-01 —
+> `skb-api` 791 MB, `skb-worker` 1.43 GB.
+>
+> **The drafts below were missing one thing**, found only by building them: `node:22-bookworm-slim`
+> ships **no libssl at all**, so `prisma generate` could not detect the OpenSSL version and silently
+> baked in the `debian-openssl-1.1.x` query engine. Bookworm is OpenSSL 3.x. The container starts
+> fine, answers `/health`, and then throws on the **first database query**.
+>
+> Both real Dockerfiles therefore install `openssl ca-certificates` **in the build stage before
+> `prisma generate`, and again in the runtime stage** (the engine links against libssl at run time,
+> not just at generate time). Verified afterwards:
+> `libquery_engine-debian-openssl-3.0.x.so.node` in both images.
+>
+> **Known trade-off, deliberately not fixed:** both runtime stages copy the entire root
+> `node_modules`, devDependencies included — hence the image sizes. `npm prune --omit=dev` would cut
+> them, but would also strip the `prisma` CLI that the API image keeps for `migrate deploy`.
+> Railway does not bill image storage, so this costs deploy time, not money.
 
 ### `apps/api/Dockerfile`
 
