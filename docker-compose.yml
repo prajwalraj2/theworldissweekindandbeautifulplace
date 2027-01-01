@@ -1,0 +1,48 @@
+# Local verification stack — runs the two built images against the real managed services.
+#
+# ⚠️ This is NOT the v1 docker-compose.yml that was deleted on 2027-01-01. That one ran
+# Postgres, Redis and MinIO as local containers. Those are now managed services
+# (Supabase, Upstash, Cloudflare R2), so there is nothing left to run locally except
+# the two application containers themselves.
+#
+# Purpose: prove the images work before handing them to Railway, where a failure is a
+# dashboard log instead of your own terminal.
+#
+#   docker compose up -d --build      # build + start both
+#   docker compose logs -f            # watch them
+#   docker compose ps                 # status
+#   docker compose down               # stop + remove
+#
+# Secrets are deliberately NOT written into this file — it is tracked by git. Each service
+# reads the same .env the app already uses on the host. Compose v2 parses quoted values
+# correctly (plain `docker run --env-file` does not, which is why that approach breaks
+# DATABASE_URL).
+
+services:
+  api:
+    build:
+      context: .                      # repo root: the lockfile and Prisma schema live here
+      dockerfile: apps/api/Dockerfile
+    image: skb-api
+    env_file: apps/api/.env
+    environment:
+      # Override the dev default so this matches how Railway will run it.
+      NODE_ENV: production
+    ports:
+      - "3001:3001"
+    restart: "no"
+
+  worker:
+    build:
+      context: .
+      dockerfile: apps/worker/Dockerfile
+    image: skb-worker
+    env_file: apps/worker/.env
+    environment:
+      NODE_ENV: production
+    ports:
+      # Health only. On Railway the worker gets no public domain at all.
+      - "3002:3002"
+    restart: "no"
+    # No depends_on: the worker does not talk to the API. They communicate only through
+    # Redis, Postgres and R2, which is exactly why they can be hosted separately.

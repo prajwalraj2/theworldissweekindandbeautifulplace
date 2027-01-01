@@ -1,0 +1,34 @@
+# Build context exclusions for both apps/api and apps/worker images.
+# Both are built from the REPO ROOT, so this file governs what gets sent to the daemon.
+
+# Dependencies — reinstalled inside the image with `npm ci`
+node_modules
+**/node_modules
+
+# Build output — regenerated inside the image
+**/dist
+**/.next
+*.tsbuildinfo
+
+# Secrets — never bake these into an image
+.env
+.env.*
+!.env.example
+**/.env
+**/.env.*
+!**/.env.example
+
+# Not needed by either container
+my-app
+docs
+.git
+.github
+.vscode
+.claude
+
+# Local media and noise
+*.log
+*.mp4
+*.webm
+*.mov
+.DS_Store
