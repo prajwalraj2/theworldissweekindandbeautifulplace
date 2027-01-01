@@ -1,5 +1,11 @@
 # Technical Architecture Document
 
+> ⚠️ **LEGACY — describes the v1 Next.js monolith:** one Next app on Vercel with API routes,
+> NextAuth, and a worker on Railway. Superseded by the three-service split — `my-app` (Next 16)
+> → `apps/api` (Express) → `apps/worker` (BullMQ + FFmpeg).
+>
+> **Current design:** [`../architecture/TARGET_ARCHITECTURE.md`](../architecture/TARGET_ARCHITECTURE.md).
+
 ## TheWorldIsSweetKindAndBeautifulPlace
 
 A production-grade video platform for short, inspiring content.

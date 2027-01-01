@@ -59,7 +59,7 @@ packages, the producer and consumer **can't drift** (compile-time guarantee).
 
 > `child_process.spawn` (streaming) is preferred over `exec` for FFmpeg so we can read progress and
 > avoid buffering large output — an improvement over the current inline `exec`-based
-> [`video-processor.ts`](../src/lib/video-processor.ts).
+> `video-processor.ts`.
 
 ## 3. Folder structure
 
@@ -212,8 +212,8 @@ Config via env: `REDIS_URL`, `DATABASE_URL`, `R2_*`, `WORKER_CONCURRENCY`.
 
 ## 11. Migration from today's inline pipeline
 
-The current logic already exists in [`video-processor.ts`](../src/lib/video-processor.ts) and the
-[`upload route`](../app/api/admin/videos/upload/route.ts) — it just runs in the wrong place
+The current logic already exists in `video-processor.ts` and the
+`upload route` — it just runs in the wrong place
 (fire-and-forget inside the Next.js request; see `FIXES.md` #2). Migration:
 
 1. Move `getVideoMetadata` / `generateThumbnail` / `generateHls` into `apps/worker/pipeline/*`,

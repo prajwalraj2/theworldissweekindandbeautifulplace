@@ -75,6 +75,31 @@ So the risk is almost entirely **conditional on an XSS**. A Next.js app with no
 `dangerouslySetInnerHTML` and no third-party scripts has a small attack surface.
 This is a real weakness, not an emergency.
 
+### ⚠️ Constraint this analysis originally missed: the Flutter client
+
+The sections above were written without reference to `my-app/docs/TARGET_ARCHITECTURE.md`,
+which names **a future mobile app (Flutter)** as a first-class client of the same API, and
+`my-app/docs/BACKEND_DESIGN.md` §5, which states the reason for bearer tokens outright:
+
+> "Bearer header for web *and* Flutter — **no cookies required, so mobile works identically**."
+
+So the current scheme is not just the path of least resistance — **it is a deliberate product
+decision**, and httpOnly cookies are a browser-only mechanism a Flutter app cannot take part
+in the same way.
+
+This does not rule cookies out, but it changes the shape and the cost of every option below:
+
+- The API must **keep** accepting bearer tokens and a refresh token in the request body,
+  because that is the only thing mobile can use.
+- Cookies therefore become a **web-only layer on top** (a Next BFF), not a replacement. You
+  would be running and maintaining **two authentication paths**, not migrating from one to
+  the other.
+- That makes Options 2 and 3 meaningfully more expensive than the estimates below, which
+  assumed a single path.
+
+A normal and defensible end state is exactly that: BFF-with-cookies for the browser, bearer
+for Flutter. But it should be chosen knowingly, not drifted into.
+
 ### Options
 
 **Option 1 — keep it, reduce blast radius** _(recommended now)_
@@ -102,9 +127,13 @@ This is a real weakness, not an emergency.
 
 ### Recommendation
 
-Take **Option 1 now** (an afternoon), and plan **Option 3** before any real users exist.
-Option 2 only becomes worth it if server-rendered authenticated pages are needed for
-SEO or performance.
+Take **Option 1 now** (an afternoon). It is the only option that does not fork the auth
+path, and it is compatible with Flutter by construction.
+
+Revisit Option 3 only once the Flutter client's auth flow is actually designed — deciding
+the web's cookie strategy before then risks building a BFF that mobile has to work around.
+Option 2 only becomes worth it if server-rendered authenticated pages are needed for SEO or
+performance, which for `/admin` and `/studio` they are not.
 
 **Trigger to act:** the first real user account, or the first third-party script added
 to the frontend.

@@ -3,7 +3,8 @@
 > ⚠️ **Historical — a snapshot checklist from 2026-07-20.** Several entries have since been
 > fixed, and several point at files deleted on 2026-12-31 (`src/lib/r2.ts`,
 > `src/lib/validations/video.ts`). Verify anything here against the current code before acting
-> on it. Live follow-ups are tracked in `IMPROVEMENTS.md` and `MIGRATION_PLAN.md` at the repo root.
+> on it. Live follow-ups are tracked in [`../planning/IMPROVEMENTS.md`](../planning/IMPROVEMENTS.md)
+> and [`../planning/MIGRATION_PLAN.md`](../planning/MIGRATION_PLAN.md).
 
 > A living checklist of things to fix, found while going through the codebase on 2026-07-20.
 > Ordered by impact. File references are clickable from the repo root.
@@ -18,7 +19,7 @@
   folder instead of `my-app`.
 - **Cause:** Turbopack picked the wrong workspace root, so it searched `node_modules` above `my-app`
   and never found the installed package.
-- **Fix:** pinned the root in [`next.config.ts`](../next.config.ts):
+- **Fix:** pinned the root in [`next.config.ts`](../../my-app/next.config.ts):
   ```ts
   turbopack: { root: path.join(__dirname, ".") }
   ```
@@ -28,7 +29,7 @@
 
 ## 🔴 1. No role-based authorization (security)
 
-- **Where:** every `app/api/admin/*` route + [`middleware.ts`](../middleware.ts).
+- **Where:** every `app/api/admin/*` route + `middleware.ts`.
 - **Problem:** guards only check `if (!session?.user)` (logged-in). The `role` field is loaded into
   the session but **never checked**. Any authenticated account — including any future `USER` — can
   call every admin API and view every admin page.
@@ -38,7 +39,7 @@
 
 ## 🔴 2. Background video processing won't survive serverless
 
-- **Where:** [`app/api/admin/videos/upload/route.ts`](../app/api/admin/videos/upload/route.ts)
+- **Where:** `app/api/admin/videos/upload/route.ts`
   — `processVideoInBackground(...)` is called **without `await`** (fire-and-forget).
 - **Problem:** on Vercel/serverless the function is frozen/killed once the response returns, so
   processing silently dies mid-way. FFmpeg also isn't available in that runtime. It only works
@@ -50,16 +51,16 @@
 
 ## 🔴 3. Dead links — missing routes
 
-- **`/search`** — [`navbar.tsx`](../src/components/layout/navbar.tsx) navigates to `/search?q=...`
+- **`/search`** — [`navbar.tsx`](../../my-app/src/components/layout/navbar.tsx) navigates to `/search?q=...`
   but there is **no `app/search/` route** → 404. Full-text search was planned (Postgres) but not built.
-- **`/admin/settings`** — the dashboard ([`app/admin/page.tsx`](../app/admin/page.tsx)) links to it,
+- **`/admin/settings`** — the dashboard ([`app/admin/page.tsx`](../../my-app/app/admin/page.tsx)) links to it,
   but there is **no `app/admin/settings/` route** → 404.
 - **Fix:** build the pages, or remove/disable the links until they exist.
 - **Impact:** Medium (visible broken UX).
 
 ## 🔴 4. `middleware` is deprecated in Next 16
 
-- **Where:** [`middleware.ts`](../middleware.ts) — startup logs: *"The 'middleware' file convention
+- **Where:** `middleware.ts` — startup logs: *"The 'middleware' file convention
   is deprecated. Please use 'proxy' instead."*
 - **Fix:** migrate to the `proxy` convention per the Next 16 docs (see
   `node_modules/next/dist/docs/`), keeping the same `/admin` + `/login` logic (and add the role
@@ -68,10 +69,10 @@
 
 ## 🔴 5. Video update/delete robustness
 
-- **No validation on update:** [`app/api/admin/videos/[id]/route.ts`](../app/api/admin/videos/[id]/route.ts)
+- **No validation on update:** `app/api/admin/videos/[id]/route.ts`
   PUT destructures the raw body with **no Zod schema** (categories have one; videos don't). Add
   `updateVideoSchema` validation (it already exists in
-  [`src/lib/validations/video.ts`](../src/lib/validations/video.ts)).
+  `src/lib/validations/video.ts`).
 - **Delete assumes ≤100 segments:** the same file's DELETE builds R2 keys by hardcoding
   `segment_000.ts … segment_099.ts`. Longer videos leave **orphaned segments** in R2. Fix by listing
   the object prefix (`ListObjectsV2`) and deleting what's actually there.
@@ -83,12 +84,12 @@
 - **Problem:** memory pressure / OOM risk under concurrency; also not adaptive multi-quality yet
   (single HLS rendition — matches the documented MVP phase).
 - **Fix:** stream to disk/R2 instead of buffering; consider presigned direct-to-R2 upload
-  (helpers already exist in [`src/lib/r2.ts`](../src/lib/r2.ts): `getPresignedUploadUrl`).
+  (helpers already exist in `src/lib/r2.ts`: `getPresignedUploadUrl`).
 - **Impact:** Low–Medium (fine for small files / low traffic).
 
 ## 🔴 7. Environment config drift
 
-- **Where:** [`.env.example`](../.env.example).
+- **Where:** [`.env.example`](../../my-app/.env.example).
 - **Problems:**
   - Shows a local Postgres URL, but the real `.env` uses Supabase (the earlier DB-down 500 came from
     the Supabase host being unreachable).

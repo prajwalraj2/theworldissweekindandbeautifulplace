@@ -1,5 +1,15 @@
 # Frontend Architecture Document
 
+> ⚠️ **LEGACY — largely aspirational; the design system below was never built.** The brand
+> tokens (`--brand-kind`, `--brand-sweet`, `--brand-beautiful`) and the Inter / Cal Sans
+> typography appear **nowhere in the codebase**. `my-app/app/globals.css` uses shadcn's
+> `radix-nova` token set instead (`--background`, `--foreground`, `--primary`, `--sidebar-*`
+> — 86 custom properties). The component and state sections describe a Next.js app that
+> queried Prisma directly, which it no longer does.
+>
+> **For the pages that actually ship:** [`../architecture/UI_PAGES.md`](../architecture/UI_PAGES.md)
+> and the routes under `my-app/app/`.
+
 ## Overview
 
 This document describes the frontend architecture, UI/UX design, component structure, and best practices for TheWorldIsSweetKindAndBeautifulPlace platform.

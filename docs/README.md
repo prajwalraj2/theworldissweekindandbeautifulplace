@@ -1,189 +1,114 @@
-# Technical Documentation
+# Documentation
 
-## TheWorldIsSweetKindAndBeautifulPlace
+**TheWorldIsSweetKindAndBeautifulPlace** — a video platform for short, inspiring videos
+organised into deeply nested categories.
 
-Welcome to the technical documentation for the video platform. This documentation covers everything from architecture to deployment.
+The name is three pillars: **Kind** (animals helping animals, humans helping without
+expectation), **Sweet** (real motivation, never-give-up stories), **Beautiful** (beautiful
+places, country → state → location).
 
----
-
-## Documentation Index
-
-### 1. [Technical Architecture](./TECHNICAL_ARCHITECTURE.md)
-Complete system architecture including:
-- High-level system design
-- Request flow diagrams
-- Technology stack deep dive
-- Project structure
-- All dependencies and their purposes
-
-### 2. [Database Schema](./DATABASE_SCHEMA.md)
-Database design and implementation:
-- Entity relationship diagrams
-- Complete Prisma schema
-- Table definitions and relationships
-- Common queries and patterns
-- Migration strategies
-- Seed data
-
-### 3. [API Documentation](./API_DOCUMENTATION.md)
-RESTful API reference:
-- API design principles
-- Authentication flow
-- All endpoints with request/response examples
-- Validation schemas
-- Error handling
-- Rate limiting
-
-### 4. [Frontend Architecture](./FRONTEND_ARCHITECTURE.md)
-UI/UX and frontend implementation:
-- Design system (colors, typography, spacing)
-- Page layouts and wireframes
-- Component architecture
-- State management patterns
-- Data fetching strategies
-- Performance optimization
-- Accessibility guidelines
-- Responsive design
-
-### 5. [Best Practices](./BEST_PRACTICES.md)
-Professional standards and patterns:
-- Code organization
-- TypeScript best practices
-- React/Next.js patterns
-- Error handling strategies
-- Security best practices
-- Testing strategy
-- Git workflow
-- Code review guidelines
-- Documentation standards
-- Monitoring & logging
-
-### 6. [Deployment Guide](./DEPLOYMENT_GUIDE.md)
-DevOps and operations:
-- Environment setup
-- Local development
-- Infrastructure overview
-- CI/CD pipeline
-- Database management
-- Video processing worker
-- Monitoring & alerts
-- Backup & recovery
-- Scaling considerations
+_Index rewritten 2027-01-01. Every status below was checked against the code, not assumed._
 
 ---
 
-## Quick Reference
-
-### Tech Stack Summary
-
-| Layer | Technology |
-|-------|------------|
-| Frontend | Next.js 14, React, TypeScript |
-| Styling | Tailwind CSS |
-| Database | PostgreSQL (Neon) |
-| ORM | Prisma |
-| Auth | NextAuth.js |
-| Storage | Cloudflare R2 |
-| Video Processing | FFmpeg |
-| Video Player | Video.js |
-| Hosting | Vercel |
-| Worker | Railway |
-
-### Key Files
+## The system as it actually runs
 
 ```
-src/
-├── app/                    # Next.js pages and API routes
-├── components/             # React components
-├── lib/                    # Core utilities (db, auth, r2)
-├── hooks/                  # Custom React hooks
-├── types/                  # TypeScript definitions
-├── utils/                  # Helper functions
-└── workers/                # Background processing
-
-prisma/
-├── schema.prisma           # Database schema
-├── migrations/             # Migration files
-└── seed.ts                 # Seed data
-
-docs/                       # This documentation
+Next.js :3000  →  API :3001  →  Supabase Postgres (api schema)
+ (my-app)         (apps/api)         ↑
+                      ↓              │
+              Upstash Redis (TLS)    │
+                      ↓              │
+                 Worker :3002  ──────┘
+                (apps/worker)
+                      ↓  ffmpeg
+              Cloudflare R2  →  HLS playback
 ```
 
-### Environment Variables
+| Service | Stack | Responsibility |
+|---|---|---|
+| `my-app` | Next.js 16, React 19, Tailwind 4, shadcn | All UI. **No database access.** Talks only to the API. |
+| `apps/api` | Express 5, Prisma 6, Zod | Auth, business logic, REST at `/api/v1/*`, enqueues jobs |
+| `apps/worker` | BullMQ, ffmpeg, Prisma | Transcodes to a 4-rung HLS ladder (1080/720/480/360), thumbnails |
 
-See [Deployment Guide](./DEPLOYMENT_GUIDE.md#environment-setup) for complete list.
-
-Essential variables:
-- `DATABASE_URL` - PostgreSQL connection
-- `NEXTAUTH_SECRET` - Auth encryption key
-- `R2_*` - Cloudflare R2 credentials
-
-### Commands
-
-```bash
-# Development
-npm run dev              # Start dev server
-npm run db:studio        # Open Prisma Studio
-npm run worker:dev       # Start video worker
-
-# Testing
-npm run test             # Unit tests
-npm run test:e2e         # E2E tests
-
-# Database
-npm run db:migrate       # Run migrations
-npm run db:seed          # Seed data
-
-# Production
-npm run build            # Build for production
-npm run start            # Start production server
-```
+A **Flutter mobile app** is planned as a second client of the same API. That is why auth uses
+bearer tokens rather than cookies — see
+[`planning/IMPROVEMENTS.md`](./planning/IMPROVEMENTS.md) §1.
 
 ---
 
-## Architecture Diagram
+## Start here
 
-```
-                                    ┌─────────────┐
-                                    │   Users     │
-                                    └──────┬──────┘
-                                           │
-                                           ▼
-┌──────────────────────────────────────────────────────────────────┐
-│                        Cloudflare                                 │
-│  ┌──────────┐    ┌──────────┐    ┌──────────┐                    │
-│  │   DNS    │    │   CDN    │    │    R2    │                    │
-│  └──────────┘    └──────────┘    │ (Videos) │                    │
-│                                  └──────────┘                    │
-└──────────────────────────────────────────────────────────────────┘
-                                           │
-                    ┌──────────────────────┼──────────────────────┐
-                    │                      │                      │
-                    ▼                      ▼                      ▼
-           ┌──────────────┐       ┌──────────────┐       ┌──────────────┐
-           │    Vercel    │       │     Neon     │       │   Railway    │
-           │  (Next.js)   │◄─────►│ (PostgreSQL) │◄─────►│  (Worker)    │
-           └──────────────┘       └──────────────┘       └──────────────┘
-```
+| If you want to… | Read |
+|---|---|
+| Understand the product | [`product/REQUIREMENTS.md`](./product/REQUIREMENTS.md) |
+| Understand the architecture | [`architecture/TARGET_ARCHITECTURE.md`](./architecture/TARGET_ARCHITECTURE.md) |
+| Learn how video streaming works | [`product/VIDEO_TECHNICAL_GUIDE.md`](./product/VIDEO_TECHNICAL_GUIDE.md) |
+| Know what is left to build | [`planning/MIGRATION_PLAN.md`](./planning/MIGRATION_PLAN.md) |
+| Know the known weaknesses | [`planning/IMPROVEMENTS.md`](./planning/IMPROVEMENTS.md) |
+| Deploy it | [`planning/DEPLOYMENT.md`](./planning/DEPLOYMENT.md) |
+| Find the real API surface | `apps/api/src/modules/*/*.routes.ts` — **not** any document here |
+| Find the real DB schema | `apps/api/prisma/schema.prisma` — **not** any document here |
 
 ---
 
-## Getting Started
+## What is in this folder
 
-1. **Read the Architecture** - Understand the system design
-2. **Set Up Locally** - Follow the [Deployment Guide](./DEPLOYMENT_GUIDE.md#local-development)
-3. **Explore the Code** - Use the project structure as a map
-4. **Check Best Practices** - Follow the coding standards
+### `product/` — what we are building
+
+| Doc | Status |
+|---|---|
+| `REQUIREMENTS.md` | **Product content current.** Tech-stack and project-structure sections are v1 and wrong. |
+| `VIDEO_TECHNICAL_GUIDE.md` | **Current and durable.** HLS, codecs, ffmpeg, CDN — mostly not project-specific, so it does not rot. |
+
+### `architecture/` — how it is designed _(was `my-app/docs/`)_
+
+Written ~July 2026, **before** `apps/api` and `apps/worker` were built. They are the reasoning
+behind the system, not a spec to implement. Each carries its own banner.
+
+| Doc | Status |
+|---|---|
+| `TARGET_ARCHITECTURE.md` | Largely realised. `packages/` extraction and Docker were not done. |
+| `BACKEND_DESIGN.md` | The design `apps/api` was built from. `packages/database` + pnpm never adopted. |
+| `WORKER_DESIGN.md` | The design `apps/worker` was built from. Accurate on the HLS ladder. |
+| `UI_PAGES.md` | Still broadly matches the shipped routes. |
+| `FRONTEND_PLAN.md` | Mostly built; superseded by `planning/MIGRATION_PLAN.md`. |
+| `ARCHITECTURE.md` | ⚠️ Titled "As-Built" but describes **v1**. Do not trust it for current code. |
+| `TESTING.md` | ⚠️ Step 1 (`docker compose up`) no longer works — that file was deleted. Rest is fine. |
+| `FIXES.md` | Snapshot checklist from 2026-07-20; much is fixed. |
+| `README.md` | Index for this subfolder. |
+
+### `planning/` — live trackers
+
+| Doc | Status |
+|---|---|
+| `MIGRATION_PLAN.md` | **Current.** Remaining work + hard-won gotchas. |
+| `IMPROVEMENTS.md` | **Current.** Deferred decisions with reasoning — auth, rate limiting, caching, tests. |
+| `DEPLOYMENT.md` | **Current.** How to ship it: topology, Dockerfiles, env vars, R2 CORS, deploy order. Nothing is deployed yet. |
+
+### `BEST_PRACTICES.md`
+
+Mixed. General engineering standards still hold; the Next-API-route and NextAuth examples are v1.
+
+### `legacy-v1/` — ⚠️ do not trust
+
+The March 2026 documentation for the **Next.js monolith** that this project no longer is.
+Kept as history. Three of these are actively misleading, which is why each has a warning:
+
+| Doc | Why it is wrong |
+|---|---|
+| `API_DOCUMENTATION.md` | Documents Next `app/api` route handlers. The API is Express under `/api/v1/*`. |
+| `DATABASE_SCHEMA.md` | Says status is `draft/published` and roles are `admin/user`. Both wrong. |
+| `FRONTEND_ARCHITECTURE.md` | Its design system (`--brand-kind`, Cal Sans) was **never implemented**. |
+| `TECHNICAL_ARCHITECTURE.md` | The v1 monolith on Vercel. |
+| `DEPLOYMENT_GUIDE.md` | Vercel + Neon + Railway. None are used; nothing is deployed yet. |
+| `README.md` | The v1 index. |
 
 ---
 
-## Contributing
+## Not in this folder
 
-1. Read [Best Practices](./BEST_PRACTICES.md) before coding
-2. Follow the Git workflow
-3. Write tests for new features
-4. Update documentation as needed
-
----
-
-*Last updated: March 26, 2026*
+- **`my-app/AGENTS.md`** — stays in `my-app/`, where tooling looks for it. It warns that Next 16
+  differs from training data and that `node_modules/next/dist/docs/` must be read before writing
+  Next code. Still accurate and still load-bearing.
+- **`apps/api/postman/`** — two Postman collections, the closest thing to live API documentation.

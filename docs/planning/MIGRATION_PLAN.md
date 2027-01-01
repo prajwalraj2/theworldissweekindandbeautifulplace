@@ -130,6 +130,12 @@ Pages still call `authFetch('/raw/path')` with inline types.
   **BullMQ connects lazily** — `GET :3002/health` → `running: true` is the real check.
 - `tsx watch` watches `src/` only; **`.env` changes need a manual restart**.
 - PowerShell: use `curl.exe`, not `curl` (an alias for `Invoke-WebRequest`).
+- **PowerShell 5.1 cannot pass a multi-line commit message containing double quotes to
+  `git`.** It re-serializes arguments for native executables, so a `"quoted"` word inside an
+  `@'...'@` here-string splits `-m` in two and the remainder is read as pathspecs
+  (`error: pathspec '...' did not match any file(s)`). The here-string syntax is fine; the
+  embedded quotes are not. Write the message to a file and use `git commit -F msg.txt`,
+  or run the commit from Git Bash.
 - Upstash **eviction must stay off** or BullMQ loses jobs.
 - Access tokens last 15 minutes — a stale `$headers` in a shell gives confusing 401s.
 - `?schema=api` isolates the backend from v1's `public` tables. **Enum** names (`UserRole`,

@@ -1,9 +1,14 @@
 # Testing Runbook (backend + worker)
 
-> ℹ️ **Dated 2026-07-20, but still broadly usable.** The Postman collections it references
+> ⚠️ **Step 1 no longer works as written.** `docker-compose.yml` was deleted on 2027-01-01,
+> so `docker compose up -d` has nothing to start, and the local Postgres/Redis/MinIO stack it
+> describes is gone. The live stack is **Supabase** (Postgres), **Upstash** (Redis) and
+> **Cloudflare R2** (storage), all configured through `apps/api/.env` and `apps/worker/.env` —
+> nothing local to start. Skip straight to the `npm run dev -w api` / `-w worker` steps.
+>
+> Everything after step 1 is still accurate, and the Postman collections it references
 > (`apps/api/postman/SKB_API.postman_collection.json` and `SKB_E2E_2mp4.postman_collection.json`)
-> do still exist. Verify npm scripts and ports against the current `package.json` files before
-> relying on them.
+> do still exist — though the E2E one's "PUT file to MinIO" step now targets R2.
 
 How to exercise the whole system end-to-end locally. _Last updated: 2026-07-20_
 

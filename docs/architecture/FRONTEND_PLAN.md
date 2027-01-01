@@ -2,7 +2,8 @@
 
 > ⚠️ **Historical — most of this plan is built.** The phases through Creator Studio ship
 > today (see the routes under `app/`). Remaining frontend work is tracked in
-> `MIGRATION_PLAN.md` at the repo root, which supersedes the tracker below.
+> [`../planning/MIGRATION_PLAN.md`](../planning/MIGRATION_PLAN.md), which supersedes the
+> tracker below.
 
 The phased plan for building the web frontend (`my-app`) against the backend API. This is the
 **"how & when & status"**; see [UI_PAGES.md](./UI_PAGES.md) for the **"what pages"** and their designs.

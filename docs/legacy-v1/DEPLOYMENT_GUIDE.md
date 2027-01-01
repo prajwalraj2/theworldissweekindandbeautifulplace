@@ -1,5 +1,11 @@
 # Deployment & DevOps Guide
 
+> ⚠️ **LEGACY — targets infrastructure this project does not use.** Written for Vercel + Neon
+> + Railway with NextAuth. The project runs on **Supabase** (Postgres, `api` schema),
+> **Upstash** (Redis over TLS) and **Cloudflare R2**, and **nothing is deployed yet** —
+> everything runs locally. The environment-variable list is v1 and includes variables that have
+> since been removed (`AUTH_SECRET`, `NEXTAUTH_*`, `DATABASE_URL` in the frontend).
+
 ## Overview
 
 This document covers deployment, CI/CD, infrastructure setup, and operational procedures for TheWorldIsSweetKindAndBeautifulPlace platform.

@@ -1,5 +1,17 @@
 # Best Practices & Professional Standards
 
+> ℹ️ **Mixed — the general standards hold, the framework-specific parts are v1.** Written
+> 2026-03-26 for the Next.js monolith.
+>
+> **Still sound:** code organisation, TypeScript practices, error handling, git workflow, code
+> review, documentation standards, monitoring.
+> **Out of date:** every example using Next.js `app/api` route handlers, the NextAuth
+> `requireAuth` / `requireAdmin` helpers, and Prisma-in-Next data access — business logic now
+> lives in `apps/api`.
+>
+> The security and testing chapters describe the right targets; see
+> [`planning/IMPROVEMENTS.md`](./planning/IMPROVEMENTS.md) §2 and §7 for what is actually missing.
+
 ## Overview
 
 This document outlines the professional best practices, coding standards, and industry patterns we follow for TheWorldIsSweetKindAndBeautifulPlace platform.

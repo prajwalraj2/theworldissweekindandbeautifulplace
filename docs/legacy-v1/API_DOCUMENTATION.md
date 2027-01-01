@@ -1,5 +1,13 @@
 # API Documentation
 
+> ⚠️ **LEGACY — this documents an API that does not exist.** Written for v1, when Next.js
+> served the API itself from `app/api/*` route handlers (`export async function POST(request)`).
+> The real API is **Express**, in `apps/api`, mounted under `/api/v1/*`. Every path, handler
+> signature and response shape below is wrong.
+>
+> **Live surface:** `apps/api/src/modules/*/*.routes.ts`, or import
+> `apps/api/postman/SKB_API.postman_collection.json` into Postman.
+
 ## Overview
 
 This document describes all API endpoints for TheWorldIsSweetKindAndBeautifulPlace platform.

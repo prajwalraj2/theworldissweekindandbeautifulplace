@@ -1,5 +1,13 @@
 # Database Schema Documentation
 
+> ⚠️ **LEGACY — this contradicts the live schema.** It describes v1, where a video's status
+> was `draft/published` and a user's role was `admin/user`. The live schema has a **6-value
+> `VideoStatus`**, a **separate `moderation` status**, a **`visibility` enum**, and **4 roles**
+> (`USER` / `CREATOR` / `MODERATOR` / `ADMIN`). It also lives in the Postgres **`api`** schema,
+> not `public` (which was dropped on 2026-12-31).
+>
+> **Source of truth:** `apps/api/prisma/schema.prisma`.
+
 ## Overview
 
 This document describes the complete database schema for TheWorldIsSweetKindAndBeautifulPlace platform.

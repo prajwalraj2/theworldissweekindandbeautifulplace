@@ -5,7 +5,8 @@
 > Files it documents (`prisma/schema.prisma`, `src/lib/{db,r2,video-processor}.ts`,
 > `src/lib/validations/`, `docker-compose.yml`) were deleted on 2026-12-31. The system as
 > built today is three services: `my-app` → `apps/api` → `apps/worker`.
-> See `CLEANUP_PLAN.md` at the repo root for what was removed and why.
+> The reasoning for each removal is in commit `f97ec6c` ("web: remove v1 dead code,
+> dependencies and env vars").
 
 > **What this is:** a description of the system **as it actually exists in code today**, not the
 > aspirational plan. The root-level `docs/` folder (TECHNICAL_ARCHITECTURE.md, etc.) was written
@@ -76,7 +77,7 @@ Server Components. Only the admin *writes* go through `/api/admin/*`.
 
 ## 4. Data model
 
-Defined in [`prisma/schema.prisma`](../prisma/schema.prisma).
+Defined in `prisma/schema.prisma`.
 
 - **User** — `role` enum `ADMIN | USER`, bcrypt `hashedPassword`. Plus NextAuth `Account`,
   `Session`, `VerificationToken` tables (present, but only Credentials login is used).
@@ -87,7 +88,7 @@ Defined in [`prisma/schema.prisma`](../prisma/schema.prisma).
   `publishedAt`.
 - **VideoCategory** — many-to-many join (composite PK `[videoId, categoryId]`).
 
-Seed ([`prisma/seed.ts`](../prisma/seed.ts)) creates admin `admin@example.com` / `admin123` and the
+Seed (`prisma/seed.ts`) creates admin `admin@example.com` / `admin123` and the
 root + nested category tree (Animal Love → Dogs/Cats/…, Beautiful Places → India → Rajasthan, …).
 
 ## 5. Request / UX flows
@@ -113,13 +114,13 @@ root + nested category tree (Animal Love → Dogs/Cats/…, Beautiful Places →
 1. Validate MIME (mp4/webm/mov/avi) + 500 MB cap.
 2. Create the `Video` row as `PROCESSING`, attach categories.
 3. Call `processVideoInBackground(...)` **without awaiting** → upload original to R2, run
-   `processVideo` ([`src/lib/video-processor.ts`](../src/lib/video-processor.ts)): ffprobe metadata,
+   `processVideo` (`src/lib/video-processor.ts`): ffprobe metadata,
    ffmpeg thumbnail, ffmpeg single-quality HLS; upload segments + thumbnail to R2; set row `READY`
    (or `FAILED` with `processingError`). Temp dirs cleaned in `finally`.
 
 ## 6. Auth model
 
-- [`src/lib/auth.ts`](../src/lib/auth.ts): NextAuth v5, JWT sessions, Credentials provider,
+- `src/lib/auth.ts`: NextAuth v5, JWT sessions, Credentials provider,
   bcrypt compare. `jwt`/`session` callbacks copy `id` and `role` onto `session.user`.
 - Handlers mounted at **`app/api/[...nextauth]/route.ts`** (a top-level catch-all, not the usual
   `app/api/auth/[...nextauth]`). It still captures the default `/api/auth/*` paths because the
