@@ -6,8 +6,10 @@ const EnvSchema = z.object({
   HEALTH_PORT: z.coerce.number().default(3002),
   WORKER_CONCURRENCY: z.coerce.number().default(2),
 
-  DATABASE_URL: z.string().min(1),
-  REDIS_URL: z.string().default('redis://localhost:6379'),
+  // Required, not defaulted: a localhost fallback means the worker silently polls a
+  // queue nobody writes to, and uploads are accepted but never processed.
+  DATABASE_URL: z.string().min(1, 'DATABASE_URL is required'),
+  REDIS_URL: z.string().min(1, 'REDIS_URL is required'),
 
   R2_ACCOUNT_ID: z.string().min(1),
   R2_ACCESS_KEY_ID: z.string().min(1),
